@@ -15,6 +15,48 @@ CODESYS Script Engine built into **ctrlX WORKS / ctrlX PLC Engineering**.
 - POUs/GVLs anlegen und editieren: `recipes/plc/create-pou-gvl.md`
 - API-Referenz (alle Job-Typen, Ports, nodeUrl): `reference/apps/plc/engineering-api-v2.md`
 
+## Open and build an older project in ctrlX PLC Engineering 4.x
+
+Verified with ctrlX PLC Engineering 4.6.3 and Engineering REST API 2.11.0
+using an offline ARM64 project from ctrlX PLC 3.6.3.
+
+1. Inspect the active file and compiler via `GET /projects/current`. Discover
+   the device and application names from `GET /devices` and its children; do
+   not assume the device is named `Device`. Confirm the application is offline.
+   Save intended pending edits and back up the project before updating it.
+2. Submit `ProjectJob` via `POST /jobs` with `action: Close` and wait for
+   `Done`. Then submit `ProjectJob` with `action: Open`, the original file
+   `path`, and `projectEnvironment: SetAllToNewest`. Poll `GET /jobs/{id}`
+   after each job and stop on `Failed` or timeout. This can update the compiler
+   and device descriptions, not just library references.
+3. Check `compilerVersion` in `GET /projects/current` and `deviceInfo.version`
+   in `GET /devices/{encodedDevicePath}` separately from `profileName`. In the
+   tested case, the compiler moved to `3.5.21.60` and the ARM64 device
+   description to `4.6.20.0`, but `profileName` still read `ctrlX PLC 3.6.3`.
+   Report a remaining old profile label; do not claim that it changed.
+4. Read `GET /devices/{encodedLibraryManagerPath}` and its library children
+   to check `effectiveVersion` and `resolutionInfo`. Append `library-manager`
+   to the discovered application path and URL-encode the entire path, including
+   the child name when reading a library. Compare against installed versions
+   from `GET /library-repositories/System` if a reference does not resolve.
+   A 4.x product version does not imply 4.x library versions: in the tested
+   setup `Standard` and `IoStandard` remained on 3.5.x and the unresolved
+   `3SLicense` resolved to `3.5.21.50`. Do not replace libraries by major
+   version alone.
+5. Run `BuildJob` with `action: GenerateCode`. Require both `state: Done`
+   and zero compiler errors in `jobResultInfo`. Save with `ProjectJob`
+   (`action: Save`) and verify the project and resolved references after
+   reopening without another update (`projectEnvironment: DoNotUpdate`).
+   No device login or download is needed for an offline build.
+
+If `GenerateCode` reports an invalid project handle (`-1`), check the IDE
+Messages pane for underlying diagnostics before retrying the same request.
+In the tested older project, the IDE reported `C0510` for an unavailable
+compiler and missing library versions. If the original target environment
+must remain unchanged, validate the POU in a separate offline project using
+the installed compiler. That validates the POU, not the original project's
+build or runtime behavior.
+
 Falls `CODESYSScript.exe` doch vorhanden ist (andere Installation):
 
 ```
