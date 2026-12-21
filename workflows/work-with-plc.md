@@ -26,13 +26,14 @@ Use this workflow for ctrlX PLC Engineering tasks, Structured Text examples, and
 | Motion ST code with AxisInterface | `recipes/plc/axis-interface-motion.md` |
 | Engineering REST API reference (all job types, ports, nodeUrl format) | `reference/apps/plc/engineering-api-v2.md` |
 | Scripting / automation capabilities | `recipes/plc/engineering-scripting.md` |
+| Migrate an older offline project or resolve library and compiler versions | [Engineering scripting recipe](../recipes/plc/engineering-scripting.md#open-and-build-an-older-project-in-ctrlx-plc-engineering-4x) |
 | PLC ↔ USB via Data Layer | `recipes/plc/usb-mount-via-datalayer.md` |
 
 ## Prerequisites (always check)
 
 1. **Project open** — `GET /projects/current` must return the project; otherwise run `ProjectJob { action: Open }` first.
-2. **Device configured** — run `CommunicationSettingsJob` with correct `ipAddress`, `httpsPort: 8443`, `plcPort: 8740`.
-3. **User logged in** — run `DeviceUserLoginJob` before `ApplicationLoginJob` (see `deploy-and-start.md`).
+2. **For online operations only:** configure the target with `CommunicationSettingsJob` and use the correct device ports. Offline project edits and builds do not need a connection.
+3. **Before an application login:** run `DeviceUserLoginJob` before `ApplicationLoginJob` (see `deploy-and-start.md`).
 4. **Motion app in Running mode** — required before any AxisInterface call (see `recipes/motion/motion-opstate-switch.md`).
 
 ## Key Facts (ctrlX WORKS 4.6.x, verified 2026-06-15)
